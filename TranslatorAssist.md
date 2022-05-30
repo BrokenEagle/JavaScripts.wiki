@@ -9,9 +9,10 @@
 9. [Controls section](#9-controls-section)
 10. [Codes section](#10-codes-section)
 11. [Ruby editor](#11-ruby-editor)
-12. [Selection rules](#12-selection-rules)
-13. [Settings](#13-settings)
-14. [Hotkeys](#14-hotkeys)
+11. [Load sessions](#12-load-sessions)
+13. [Selection rules](#12-selection-rules)
+14. [Settings](#13-settings)
+15. [Hotkeys](#14-hotkeys)
 
 ## 1 Intro
 
@@ -71,7 +72,7 @@ The info display contains a few items of interest:
 
 The main section is where HTML tags and styles are inserted or updated in a note's edit box.
 
-[[/images/TranslatorAssist/main_section.1.png|alt=Main section]]
+[[/images/TranslatorAssist/main_section.2.png|alt=Main section]]
 
 ### 6.1 Blocks
 
@@ -79,7 +80,7 @@ Each button in the blocks section will either insert a new HTML tag or update th
 
 #### 6.1.1 Insertions
 
-Insertions will start out blank or with the styles set in the **Styles** section depending on whether the **Initialize** checkbox is selected or not.
+Insertions will normally start out blank. If the tag is a `<div>` or `<span>` block, and the **Initialize** checkbox is selected, then the styles set in the **Styles** section will be applied to the block upon initialization.
 
 #### 6.1.2 Updates
 
@@ -89,29 +90,45 @@ Updates the tag name of both the open and close tags.
 
 The different style inputs can either be cleared, copied to, used to update an existing HTML block, or used to initialize a new HTML block.
 
-#### 6.2.1 Clear
+#### 6.2.1 Load
+
+Opens the [sessions dialog](#12-load-sessions), allowing a user to load, save, or delete a session.
+
+#### 6.2.2 Clear
 
 Clicking the **Clear** button at the bottom of the UI will clear all of the style inputs.
 
-#### 6.2.2 Copy
+#### 6.2.3 Copy
 
 Clicking the **Copy** button at the bottom of the UI will copy all styles from a selected HTML tag to the text inputs on the UI.
 
 For styles which don't exist in the copied tag, the inputs will be cleared out.
 
-#### 6.2.3 Apply
+#### 6.2.4 Apply
 
-Clicking the **Apply** button at the bottom of the UI will copy all styles from the text inputs on the UI to the selected HTML tag.
+Clicking the **Apply** button at the bottom of the UI will copy all styles from the text inputs on the UI to the selected HTML tag, if the tag is a `<div>` or `<span>` block.
 
 Styles are merged with the styles in the in the tag depending on whether the **Overwrite** checkbox is selected or not. Styles which are set in the text inputs will overwrite the same styles on the HTML tag. When in overwrite mode, styles which are not set in the text inputs will be cleared out on the HTML tag, though only for styles which have an actual text input.
 
-### 6.3 Process
+### 6.3 Actions
+
+Each button in the actions section provides additional functionality for working with individual HTML blocks.
+
+### 6.3.1 Delete
+
+Clicking **Delete** will remove the selected HTML tag.
+
+### 6.4 Process
 
 Each button in the process section will process the entirety of HTML text in a note's edit menu, and either manipulate it, or present information on it.
 
-### 6.3.1 Fix
+### 6.4.1 Fix
 
 Clicking the **Fix** button will apply HTML close tags to those that are missing, plus remove stray HTML close tags.
+
+### 6.4.2 Sanitize
+
+Clicking the **Sanitize** button will run the HTML through the note filter on Danbooru, removing any tag, style, or attribute which is not allowed, plus fix any HTML errors like missing or extra tags.
 
 ## 7 Constructs section
 
@@ -295,24 +312,46 @@ The styles and text are used to replace the existing ruby block.
 
 Closes the ruby editor.
 
-## 12 Selection rules
+## 12 Load sessions
+
+This dialog is used to save a set of inputs, which can then be reloaded at a later time.
+
+[[/images/TranslatorAssist/load_sessions.1.png|alt=Load sessions]]
+
+It will save the current set of inputs for the panel which is currently visible, as denoted in parentheses at the top of the dialog.
+
+### 12.1 Save
+
+Clicking the **Save** button at the bottom of the dialog will save the current set of inputs, after prompting the user on a name for the new session.
+
+### 12.2 Delete
+
+Clicking the **Delete** button at the bottom of the dialog will delete the currently selected sessions. There are links at the top of the list, *All*, *None*, *Invert*, to help with the selection process.
+
+### 12.3 Load
+
+Clicking any of the session names will load the saved set of inputs for that session into the currently visible panel.
+
+## 13 Selection rules
 
 These rules are used to determine whether a particular operation will be allowed or not, what area will be affected, and what will be selected after the action completes.
 
-### 12.1 Definitions
+### 13.1 Definitions
 
 - *Inside a tag* - From the start of an HTML tag (to the left of the "<") to just before the end (to the left of the ">").
 - *Outside a tag* - Any area which is not inside a tag, which includes the end (to the right of the ">").
 
-### 12.2 Checks
+### 13.2 Checks
 
 | Action                | Selection start                 | Selection end                   | Other                                        |
 |-----------------------|---------------------------------|---------------------------------|----------------------------------------------|
 | **HTML add**          | Outside any open/close HTML tag | - Not inside a tag <br> - Must not flow out of any parent tags if they exist <br> - Must not flow into any child tags if they exist |   |
 | **HTML change**       | Inside any open/close HTML tag  | N/A                             |                                              |
+| **HTML delete**       | Inside any open/close HTML tag  | N/A                             |                                              |
 | **HTML copy**         | Inside an open HTML tag         | N/A                             |                                              |
 | **HTML apply**        | Inside an open HTML tag         | N/A                             |                                              |
 | **HTML fix**          | N/A                             | N/A                             |                                              |
+| **HTML sanitize**     | N/A                             | N/A                             |                                              |
 | **Text shadow copy**  | Inside an open HTML tag         | N/A                             |                                              |
 | **Text shadow apply** | Inside an open HTML tag         | N/A                             |                                              |
 | **Embedded add**      | N/A                             | N/A                             | No existing embedded tag                     |
@@ -324,14 +363,16 @@ These rules are used to determine whether a particular operation will be allowed
 | **Ruby add**          | Outside an open/close HTML tag  | N/A                             | Cursor can be at the start of a non-ruby tag |
 | **Ruby change**       | Inside an open ruby tag         | N/A                             |                                              |
 
-### 12.3 Affected area
+### 13.3 Affected area
 
 | Action                | Area                                                                      |
 |-----------------------|---------------------------------------------------------------------------|
 | **HTML add**          | To the right of the selection start, and to the left of the selection end |
 | **HTML change**       | Matching open and close tags of the selected HTML block                   |
+| **HTML delete**       | Matching open and close tags of the selected HTML block                   |
 | **HTML apply**        | Open tag of the selected HTML block                                       |
 | **HTML fix**          | All HTML                                                                  |
+| **HTML sanitize**     | All HTML                                                                  |
 | **Text shadow apply** | Open tag of the selected HTML block                                       |
 | **Embedded add**      | End of the note editor textarea                                           |
 | **Embedded remove**   | Embedded block if it exists                                               |
@@ -340,14 +381,16 @@ These rules are used to determine whether a particular operation will be allowed
 | **Ruby add**          | To the right of the selection start                                       |
 | **Ruby change**       | Selected ruby block                                                       |
 
-### 12.4 Selection after action
+### 13.4 Selection after action
 
 | Action                | Selection                                                          |
 |-----------------------|--------------------------------------------------------------------|
 | **HTML add**          | The entire HTML block including any contents                       |
 | **HTML change**       | Open tag of the selected HTML block, not including the "<" and ">" |
+| **HTML delete**       | Nothing                                                            |
 | **HTML apply**        | Open tag of the selected HTML block                                |
 | **HTML fix**          | Nothing                                                            |
+| **HTML sanitize**     | Nothing                                                            |
 | **Text shadow apply** | Open tag of the selected HTML block                                |
 | **Embedded add**      | N/A                                                                |
 | **Embedded remove**   | N/A                                                                |
@@ -356,7 +399,7 @@ These rules are used to determine whether a particular operation will be allowed
 | **Ruby add**          | The entire ruby block                                              |
 | **Ruby change**       | The entire ruby block                                              |
 
-## 13 Settings
+## 14 Settings
 
 TranslatorAssist has multiple settings which can be modified to alter the functionality and look of the userscript. These settings can be modified from Danbooru's settings page.
 
@@ -364,13 +407,13 @@ TranslatorAssist has multiple settings which can be modified to alter the functi
 
 Once on the page, the settings can be found at **Userscript Menus** >> **TranslatorAssist** .
 
-### 13.1 General settings
+### 14.1 General settings
 
 - **Script enabled:** Select which domains for the userscript to be active on. (default: all domains)
     - The userscript will always be active on the settings page regardless.
 - **Close notice enabled:** Will show a notice when minimizing the UI as a reminder on how to restore it. (default: true)
 
-### 13.2 Last noted settings
+### 14.2 Last noted settings
 
 - **Check last noted enabled:** Will show a notice when first navigating to a post if it has been noted within the last X minutes. (default: true)
 - **Last noted cutoff:** The number of minutes to use for the "Check last noted" check. (default: 15)
@@ -380,14 +423,14 @@ Once on the page, the settings can be found at **Userscript Menus** >> **Transla
 - **New noter check enabled:** Will check every X minutes for a new noter when translate mode is active. (default: true)
 - **New noter check interval:** Sets the interval in minutes for the new noter check. (default: 5)
 
-### 13.3 Main settings
+### 14.3 Main settings
 
 Setting that affect the **Main** section.
 
 - **Available html tags:** The list of HTML tags that will be available for use in the **Blocks** subsection.
 - **Available CSS styles:** The list of CSS styles that will be available for use in the **Styles** subsection.
 
-### 13.4 Constructs settings
+### 14.4 Constructs settings
 
 Settings that affect the **Constructs** section.
 
@@ -397,26 +440,26 @@ Settings that affect the **Constructs** section.
 
 **Note:** If text shadow and ruby are disabled, the entire **Constructs** section will be hidden.
 
-### 13.5 Embedded settings
+### 14.5 Embedded settings
 
 Settings that affect the **Embedded** section.
 
 - **Embedded enabled:** - Will show the **Embedded** section.
 - **Available embedded styles:** The list of CSS styles that will be available for use in the **Embedded** section.
 
-### 13.5 Controls settings
+### 14.5 Controls settings
 
 Settings that affect the **Controls** section.
 
 - **Controls enabled:** - Will show the **Controls** section.
 
-### 13.5 Controls settings
+### 14.5 Controls settings
 
 Settings that affect the **Codes** section (the ♥ tab).
 
 - **Codes enabled:** - Will show the **Codes** section.
 
-## 14 Hotkeys
+## 15 Hotkeys
 
 | Key combo | Description                        |
 |-----------|------------------------------------|
