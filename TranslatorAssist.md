@@ -45,6 +45,8 @@ The UI will appear when translate mode is activated on a POSTS/SHOW page. This c
 
 When the UI is shown, it can be dragged around by clicking down on the dragzone of the UI, indicated when the mouse pointer becomes a cross with arrows ([[/images/TranslatorAssist/drag_cursor.1.png|alt=Drag cursor]]). Releasing the click button will leave the UI in its new location.
 
+The UI can be resized by clicking either the `-` or `+` buttons near the top. The default size is 14, with the minimum being 9 and the maximum being 18.
+
 The UI can be closed with the **Close** button in the top right of the UI.
 
 [[/images/TranslatorAssist/close_button.1.png|alt=Close button]]
@@ -56,6 +58,10 @@ When the UI is closed in this fashion, it will minimize to the **Options** secti
 These two modes can be toggled by using the hotkey "alt+t".
 
 The other way the UI can be closed is when translate mode is deactivated, which can be done the same way as activating it.
+
+The position/size of the UI can be reset with the **Reset** button at the top, next to the **Close** button mentioned above. It can also be reset by using the hotkey `alt+r` .
+
+The position/size of the UI will be saved whenever the page is refreshed with F5 or the tab is closed.
 
 ## 5 Info display
 
@@ -118,17 +124,29 @@ Each button in the actions section provides additional functionality for working
 
 Clicking **Delete** will remove the selected HTML tag.
 
+### 6.3.2 Undo
+
+Clicking **Undo** will undo the last action performed. Any typing in the edit box will clear all actions.
+
+### 6.3.2 Redo
+
+Clicking **Redo** will undo the last action performed. Any typing in the edit box will clear all actions.
+
 ### 6.4 Process
 
 Each button in the process section will process the entirety of HTML text in a note's edit menu, and either manipulate it, or present information on it.
 
 ### 6.4.1 Fix
 
-Clicking the **Fix** button will apply HTML close tags to those that are missing, plus remove stray HTML close tags.
+Clicking **Fix** will apply HTML close tags to those that are missing, plus remove stray HTML close tags.
 
 ### 6.4.2 Sanitize
 
-Clicking the **Sanitize** button will run the HTML through the note filter on Danbooru, removing any tag, style, or attribute which is not allowed, plus fix any HTML errors like missing or extra tags.
+Clicking **Sanitize** will run the HTML through the note filter on Danbooru, removing any tag, style, or attribute which is not allowed, plus fix any HTML errors like missing or extra tags.
+
+### 6.4.1 Fix
+
+Clicking **Validate** will run HTML/CSS validation on the text and present all warnings to the user, however the text will remain unmodified.
 
 ## 7 Constructs section
 
@@ -158,6 +176,10 @@ There are also four controls to facilitate selecting the inputs.
 - *Sides* - Selects the sides
 - *Corners* - Selects the corners
 - *None* - Selects none
+
+#### 7.1.3 Checkboxes
+
+- **Append:** Selecting this will append the text shadows instead of replacing the existing ones.
 
 #### 7.1.3 Clear
 
@@ -245,6 +267,11 @@ Each button will perform a specific action on a select note, or select a certain
 - **Previous:** Selects the previous note, going by creation order.
     - When no notes are selected, it will select the last note created.
 - **Unselect:** Unselects the selected note.
+- **Copy:** Copies the currently selected note.
+    - The selection changes to the new note.
+    - **Note:** The new note is not saved to the database yet.
+        - Either open the edit menu and click save.
+        - Or use the save function on the **Controls** section of TranslatorAssist.
 
 ## 10 Codes section
 
@@ -322,13 +349,21 @@ It will save the current set of inputs for the panel which is currently visible,
 
 ### 12.1 Save
 
-Clicking the **Save** button at the bottom of the dialog will save the current set of inputs, after prompting the user on a name for the new session.
+Clicking the **Save** button at the bottom of the dialog will save the current set of inputs.
 
-### 12.2 Delete
+If one session is selected, it will replace the existing set of inputs with the new ones.
+
+If no sessions are selected, it will create a new one and append it to the end.
+
+### 12.2 Rename
+
+Clicking the **Save** button at the bottom of the dialog will rename the currently selected session. Only one session should be selected.
+
+### 12.3 Delete
 
 Clicking the **Delete** button at the bottom of the dialog will delete the currently selected sessions. There are links at the top of the list, *All*, *None*, *Invert*, to help with the selection process.
 
-### 12.3 Load
+### 12.4 Load
 
 Clicking any of the session names will load the saved set of inputs for that session into the currently visible panel.
 
@@ -348,10 +383,13 @@ These rules are used to determine whether a particular operation will be allowed
 | **HTML add**          | Outside any open/close HTML tag | - Not inside a tag <br> - Must not flow out of any parent tags if they exist <br> - Must not flow into any child tags if they exist |   |
 | **HTML change**       | Inside any open/close HTML tag  | N/A                             |                                              |
 | **HTML delete**       | Inside any open/close HTML tag  | N/A                             |                                              |
+| **HTML undo**         | N/A                             | N/A                             |                                              |
+| **HTML redo**         | N/A                             | N/A                             |                                              |
 | **HTML copy**         | Inside an open HTML tag         | N/A                             |                                              |
 | **HTML apply**        | Inside an open HTML tag         | N/A                             |                                              |
 | **HTML fix**          | N/A                             | N/A                             |                                              |
 | **HTML sanitize**     | N/A                             | N/A                             |                                              |
+| **HTML validate**     | N/A                             | N/A                             |                                              |
 | **Text shadow copy**  | Inside an open HTML tag         | N/A                             |                                              |
 | **Text shadow apply** | Inside an open HTML tag         | N/A                             |                                              |
 | **Embedded add**      | N/A                             | N/A                             | No existing embedded tag                     |
@@ -420,6 +458,7 @@ Once on the page, the settings can be found at **Userscript Menus** >> **Transla
 - **Query last noter enabled:** Will query for the last noter when the UI is first opened. (default: true)
     - This information gets populated in the **Info display** on the UI.
 - **Last noter cache time:** Number of minutes to store the results of the query last noter data. (default: 5)
+- **Filter last noter enabled:** Filters out self edits for the last noter check. (default: true)
 - **New noter check enabled:** Will check every X minutes for a new noter when translate mode is active. (default: true)
 - **New noter check interval:** Sets the interval in minutes for the new noter check. (default: 5)
 
@@ -465,3 +504,4 @@ Settings that affect the **Codes** section (the ♥ tab).
 |-----------|------------------------------------|
 | N         | Activate/deactivate translate mode |
 | Alt + T   | Toggle minimized/full view of UI   |
+| Alt + R   | Reset the position/size of the UI  |
